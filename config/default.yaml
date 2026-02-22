@@ -1,0 +1,72 @@
+data:
+  ticker: "SPY"
+  start_date: "2015-01-01"
+  end_date: null  # null = today
+  raw_dir: "data/raw"
+  cache_dir: "data/cache"
+
+features:
+  technical:
+    sma_windows: [20, 50]
+    ema_spans: [12, 26]
+    rsi_period: 14
+    macd_fast: 12
+    macd_slow: 26
+    macd_signal: 9
+    bollinger_window: 20
+    bollinger_std: 2
+    atr_period: 14
+    volume_sma_window: 20
+  text:
+    model: "claude-sonnet-4-20250514"
+    cache_file: "data/cache/text_features.json"
+    dataset_name: "akoksal/LongForm"  # Buffett letters source
+  use_text: true  # set false to use technical-only features
+  prediction_horizon: 5  # days ahead
+
+model:
+  lookback_window: 60
+  cnn:
+    num_blocks: 2
+    filters: [64, 128]
+    kernel_sizes: [3, 3]
+    pool_size: 2
+  lstm:
+    hidden_size: 128
+    num_layers: 2
+    dropout: 0.3
+  fc:
+    hidden_size: 64
+    dropout: 0.3
+
+train:
+  batch_size: 32
+  learning_rate: 0.001
+  weight_decay: 0.0001
+  max_epochs: 200
+  patience: 15
+  grad_clip: 1.0
+  train_ratio: 0.70
+  val_ratio: 0.15
+  test_ratio: 0.15
+  scheduler:
+    type: "ReduceLROnPlateau"
+    factor: 0.5
+    patience: 7
+
+optuna:
+  n_trials: 50
+  timeout: 3600  # seconds
+  n_cv_splits: 5
+  pruner:
+    type: "MedianPruner"
+    n_startup_trials: 5
+    n_warmup_steps: 10
+
+output:
+  model_dir: "outputs/models"
+  log_dir: "outputs/logs"
+  optuna_dir: "outputs/optuna"
+  plot_dir: "outputs/plots"
+
+seed: 42
